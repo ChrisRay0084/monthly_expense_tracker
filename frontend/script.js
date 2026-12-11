@@ -38,6 +38,10 @@ function setTheme(theme) {
 
     document.documentElement.dataset.theme = activeTheme;
     themeToggle.textContent = `Use ${nextTheme} theme`;
+    themeToggle.setAttribute(
+        "aria-label",
+        `Switch to ${nextTheme} theme. Current theme is ${activeTheme}.`
+    );
     localStorage.setItem("expense-tracker-theme", activeTheme);
 }
 
@@ -57,8 +61,30 @@ function formatMoney(amount) {
 
 // Display a status message.
 function showStatus(element, message, type = "") {
-    element.textContent = message;
+    const isError = type === "error";
+    element.textContent = isError && !/^error:/i.test(message)
+        ? `Error: ${message}`
+        : message;
     element.className = `status ${type}`.trim();
+    element.setAttribute("role", isError ? "alert" : "status");
+    element.setAttribute("aria-live", isError ? "assertive" : "polite");
+    element.setAttribute("aria-atomic", "true");
+    element.tabIndex = isError ? 0 : -1;
+
+    if (isError) {
+        requestAnimationFrame(() => element.focus());
+    }
+}
+
+function setFieldError(field, statusElement, message) {
+    field.setAttribute("aria-invalid", "true");
+    field.setAttribute("aria-errormessage", statusElement.id);
+    showStatus(statusElement, message, "error");
+}
+
+function clearFieldError(field) {
+    field.removeAttribute("aria-invalid");
+    field.removeAttribute("aria-errormessage");
 }
 
 // Load the summary for the selected month.
@@ -67,9 +93,14 @@ async function loadMonthlySummary() {
     const month = Number(summaryMonth.value);
 
     if (!Number.isInteger(year) || year < 2000 || year > 2100) {
-        showStatus(summaryStatus, "Enter a year between 2000 and 2100.", "error");
+        setFieldError(
+            summaryYear,
+            summaryStatus,
+            "Enter a year between 2000 and 2100."
+        );
         return;
     }
+    clearFieldError(summaryYear);
 
     showStatus(summaryStatus, "Loading monthly summary...");
 
@@ -94,7 +125,13 @@ async function loadMonthlySummary() {
                 ? "cash-negative"
                 : "cash-neutral";
 
-        showStatus(summaryStatus, `Summary loaded for ${month}/${year}.`, "success");
+        showStatus(
+            summaryStatus,
+            `Summary loaded for ${month}/${year}. Total spent: ${formatMoney(data.total_spent)}. ` +
+            `Expenses: ${data.expense_count}. Average expense: ${formatMoney(data.average_expense)}. ` +
+            `Current total cash: ${formatMoney(data.current_cash)}.`,
+            "success"
+        );
     } catch (error) {
         console.error("Monthly summary error:", error);
         showStatus(
@@ -166,6 +203,11 @@ async function loadExpenses() {
         cell.textContent = "Could not load expenses. Check that the API is running.";
         row.appendChild(cell);
         expenseList.appendChild(row);
+        showStatus(
+            expenseListStatus,
+            "Could not load expenses. Check that the API is running.",
+            "error"
+        );
     }
 }
 
@@ -282,7 +324,14 @@ async function loadRecurringBills() {
 async function loadRecurringPlan() {
     try {
         await Promise.all([loadRecurringIncome(), loadRecurringBills()]);
-        showStatus(recurringStatus, "Recurring plan updated.");
+        showStatus(
+            recurringStatus,
+            `Recurring plan updated. Planned income: ${monthlyIncome.textContent}. ` +
+            `Scheduled bills: ${scheduledBills.textContent}. ` +
+            `Bills paid this month: ${paidBills.textContent}. ` +
+            `Income after paid bills: ${incomeAfterBills.textContent}.`,
+            "success"
+        );
         return true;
     } catch (error) {
         console.error("Recurring plan error:", error);
@@ -376,6 +425,9 @@ async function loadCategoryTotals() {
         }
 
         const categories = await response.json();
+        categoryTotals.className = "";
+        categoryTotals.removeAttribute("role");
+        categoryTotals.tabIndex = -1;
         categoryTotals.replaceChildren();
 
         if (categories.length === 0) {
@@ -385,17 +437,29 @@ async function loadCategoryTotals() {
             return;
         }
 
-        for (const item of categories) {
+        for (const [categoryIndex, item] of categories.entries()) {
             const card = document.createElement("article");
             card.className = "category-card";
+            const categoryId = `category-label-${categoryIndex}`;
+            const amountId = `category-total-${categoryIndex}`;
+            const countId = `category-count-${categoryIndex}`;
+            card.setAttribute("aria-labelledby", categoryId);
+            card.setAttribute("aria-describedby", `${amountId} ${countId}`);
+            card.tabIndex = 0;
 
             const name = document.createElement("p");
+            name.id = categoryId;
             name.textContent = item.category;
 
             const total = document.createElement("h3");
-            total.textContent = formatMoney(item.total_spent);
+            const amount = document.createElement("output");
+            amount.id = amountId;
+            amount.setAttribute("aria-labelledby", categoryId);
+            amount.textContent = formatMoney(item.total_spent);
+            total.appendChild(amount);
 
             const count = document.createElement("p");
+            count.id = countId;
             count.textContent = `${item.expense_count} expense(s)`;
 
             card.append(name, total, count);
@@ -403,7 +467,7 @@ async function loadCategoryTotals() {
         }
     } catch (error) {
         console.error("Category totals error:", error);
-        categoryTotals.textContent = "Could not load category totals.";
+        showStatus(categoryTotals, "Could not load category totals.", "error");
     }
 }
 
@@ -417,9 +481,32 @@ expenseForm.addEventListener("submit", async (event) => {
     const expenseDate = document.getElementById("expense-date").value;
 
     if (!title || !category || !expenseDate || !Number.isFinite(amount) || amount <= 0) {
-        showStatus(formStatus, "Enter a description, valid amount, category, and date.", "error");
+        const fields = [
+            document.getElementById("description"),
+            document.getElementById("amount"),
+            document.getElementById("category"),
+            document.getElementById("expense-date")
+        ];
+        fields.forEach(clearFieldError);
+
+        const invalidField = [
+            [fields[0], !title],
+            [fields[1], !Number.isFinite(amount) || amount <= 0],
+            [fields[2], !category],
+            [fields[3], !expenseDate]
+        ].find(([, invalid]) => invalid)?.[0];
+
+        if (invalidField) {
+            setFieldError(
+                invalidField,
+                formStatus,
+                "Enter a description, valid amount, category, and date."
+            );
+        }
         return;
     }
+
+    document.querySelectorAll("#expense-form [aria-invalid]").forEach(clearFieldError);
 
     const expense = {
         title: title,

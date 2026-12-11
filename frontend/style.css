@@ -13,6 +13,7 @@
     --muted: #a6b3c2;
     --accent: #b7f34a;
     --border: #344150;
+    --control-border: #68798c;
     --danger: #ff7777;
     --header: #171e26;
     --input: #111820;
@@ -28,10 +29,40 @@
     --muted: #58695f;
     --accent: #356a46;
     --border: #d4dfd7;
+    --control-border: #617368;
     --danger: #b42318;
     --header: #e8f0ea;
     --input: #ffffff;
     --button-text: #ffffff;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.skip-link {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 1000;
+    padding: 10px 14px;
+    border-radius: 7px;
+    background: var(--accent);
+    color: var(--button-text);
+    font-weight: 700;
+    transform: translateY(-150%);
+}
+
+.skip-link:focus {
+    transform: translateY(0);
 }
 
 body {
@@ -146,12 +177,22 @@ label {
     font-weight: 600;
 }
 
+.label-text {
+    display: inline;
+}
+
+.required-indicator {
+    display: inline;
+    color: var(--danger);
+    font-weight: 700;
+}
+
 input,
 select {
     width: 100%;
     min-height: 44px;
     padding: 10px 12px;
-    border: 1px solid var(--border);
+    border: 2px solid var(--control-border);
     border-radius: 7px;
     background: var(--input);
     color: var(--text);
@@ -166,6 +207,12 @@ input:focus,
 select:focus {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+}
+
+input[aria-invalid="true"],
+select[aria-invalid="true"] {
+    border-color: var(--danger);
+    outline-color: var(--danger);
 }
 
 /* 6. Buttons */
@@ -190,9 +237,24 @@ button:focus-visible {
     outline-offset: 3px;
 }
 
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+h2:focus-visible,
+h3:focus-visible,
+.summary-card:focus-visible,
+.cash-total-card:focus-visible,
+.category-card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 7px;
+}
+
 .theme-toggle {
     min-width: 145px;
-    border: 1px solid var(--border);
+    border: 2px solid var(--control-border);
     background: var(--panel-light);
     color: var(--text);
 }
@@ -252,14 +314,15 @@ button:focus-visible {
 }
 
 .compact-button {
-    min-height: 34px;
-    padding: 6px 9px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px 10px;
     margin: 2px;
     white-space: nowrap;
 }
 
 .secondary-button {
-    border: 1px solid var(--border);
+    border: 2px solid var(--control-border);
     background: var(--panel-light);
     color: var(--text);
 }
@@ -326,6 +389,11 @@ button:focus-visible {
     overflow-x: auto;
 }
 
+.table-wrapper:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
@@ -353,8 +421,9 @@ tbody tr:hover {
 }
 
 .delete-button {
-    min-height: 34px;
-    padding: 6px 10px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px 10px;
     border: 1px solid var(--danger);
     background: transparent;
     color: var(--danger);
@@ -380,11 +449,42 @@ tbody tr:hover {
 }
 
 .status.error {
+    padding: 12px 14px;
+    border: 2px solid var(--danger);
+    border-radius: 7px;
+    background: var(--panel-light);
     color: var(--danger);
+    font-weight: 700;
+}
+
+.status.error::before {
+    content: "! ";
+}
+
+.status.error:focus-visible {
+    outline: 2px solid var(--danger);
+    outline-offset: 3px;
 }
 
 .status.success {
     color: var(--accent);
+}
+
+.noscript-message {
+    max-width: 1100px;
+    margin: 20px auto;
+    padding: 16px 20px;
+    border: 2px solid var(--danger);
+    color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
 }
 
 /* 12. Phone and tablet layout */

@@ -11,3 +11,5 @@ backend/.env.*
 backend/database/*.db
 .neon
 node_modules/
+README.md
+README.md.txt

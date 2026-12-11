@@ -8,29 +8,44 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
     <header class="app-header">
         <div class="header-inner">
             <div>
                 <h1>Expense Tracker</h1>
                 <p>Track your spending. Take control.</p>
             </div>
-            <button id="theme-toggle" class="theme-toggle" type="button">Use light theme</button>
+            <button
+                id="theme-toggle"
+                class="theme-toggle"
+                type="button"
+            >Use light theme</button>
         </div>
     </header>
 
-    <main class="container">
-        <section class="panel">
-            <h2>Monthly Overview</h2>
+    <main id="main-content" class="container" tabindex="-1">
+        <section class="panel" aria-labelledby="monthly-overview-heading">
+            <h2 id="monthly-overview-heading" tabindex="0">Monthly Overview</h2>
 
             <div class="month-controls">
-                <label>
-                    Year
-                    <input type="number" id="summary-year" value="2026">
+                <label id="summary-year-label" for="summary-year">
+                    <span class="label-text">Year <span class="required-indicator" aria-hidden="true">*</span></span>
+                    <input
+                        type="number"
+                        id="summary-year"
+                        value="2026"
+                        min="2000"
+                        max="2100"
+                        required
+                        aria-labelledby="summary-year-label"
+                        aria-describedby="summary-status"
+                    >
                 </label>
 
-                <label>
-                    Month
-                    <select id="summary-month">
+                <label id="summary-month-label" for="summary-month">
+                    <span class="label-text">Month <span class="required-indicator" aria-hidden="true">*</span></span>
+                    <select id="summary-month" required aria-labelledby="summary-month-label">
                         <option value="1">January</option>
                         <option value="2">February</option>
                         <option value="3">March</option>
@@ -46,94 +61,191 @@
                     </select>
                 </label>
 
-                <button id="load-summary">Load Summary</button>
-                <article class="cash-total-card" aria-live="polite">
-                    <p>Current Total Cash</p>
-                    <h3 id="current-cash" class="cash-neutral">$0.00</h3>
+                <button id="load-summary" type="button" aria-describedby="summary-status">Load Summary</button>
+                <article
+                    class="cash-total-card"
+                    tabindex="0"
+                    aria-labelledby="current-cash-label"
+                    aria-describedby="current-cash"
+                >
+                    <p id="current-cash-label">Current Total Cash</p>
+                    <h3>
+                        <output id="current-cash" class="cash-neutral" aria-labelledby="current-cash-label">$0.00</output>
+                    </h3>
                 </article>
             </div>
 
-            <p id="summary-status" class="status" role="status"></p>
+            <p id="summary-status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
 
-            <div class="summary-grid">
-                <article class="summary-card">
-                    <p>Total Spent</p>
-                    <h3 id="total-spent">$0.00</h3>
+            <div class="summary-grid" role="region" aria-label="Monthly summary results">
+                <article
+                    class="summary-card"
+                    tabindex="0"
+                    aria-labelledby="total-spent-label"
+                    aria-describedby="total-spent"
+                >
+                    <p id="total-spent-label">Total Spent</p>
+                    <h3>
+                        <output id="total-spent" aria-labelledby="total-spent-label">$0.00</output>
+                    </h3>
                 </article>
 
-                <article class="summary-card">
-                    <p>Expenses</p>
-                    <h3 id="expense-count">0</h3>
+                <article
+                    class="summary-card"
+                    tabindex="0"
+                    aria-labelledby="expense-count-label"
+                    aria-describedby="expense-count"
+                >
+                    <p id="expense-count-label">Expenses</p>
+                    <h3>
+                        <output id="expense-count" aria-labelledby="expense-count-label">0</output>
+                    </h3>
                 </article>
 
-                <article class="summary-card">
-                    <p>Average Expense</p>
-                    <h3 id="average-expense">$0.00</h3>
+                <article
+                    class="summary-card"
+                    tabindex="0"
+                    aria-labelledby="average-expense-label"
+                    aria-describedby="average-expense"
+                >
+                    <p id="average-expense-label">Average Expense</p>
+                    <h3>
+                        <output id="average-expense" aria-labelledby="average-expense-label">$0.00</output>
+                    </h3>
                 </article>
             </div>
         </section>
 
-        <section class="panel">
-            <h2>Recurring Monthly Plan</h2>
-            <div class="cashflow-grid">
-                <article class="summary-card">
-                    <p>Planned Income</p>
-                    <h3 id="monthly-income">$0.00</h3>
+        <section class="panel" aria-labelledby="recurring-plan-heading">
+            <h2 id="recurring-plan-heading" tabindex="0">Recurring Monthly Plan</h2>
+            <div class="cashflow-grid" role="region" aria-label="Recurring plan results">
+                <article
+                    class="summary-card"
+                    tabindex="0"
+                    aria-labelledby="monthly-income-label"
+                    aria-describedby="monthly-income"
+                >
+                    <p id="monthly-income-label">Planned Income</p>
+                    <h3>
+                        <output id="monthly-income" aria-labelledby="monthly-income-label">$0.00</output>
+                    </h3>
                 </article>
-                <article class="summary-card">
-                    <p>Scheduled Bills</p>
-                    <h3 id="scheduled-bills">$0.00</h3>
+                <article
+                    class="summary-card"
+                    tabindex="0"
+                    aria-labelledby="scheduled-bills-label"
+                    aria-describedby="scheduled-bills"
+                >
+                    <p id="scheduled-bills-label">Scheduled Bills</p>
+                    <h3>
+                        <output id="scheduled-bills" aria-labelledby="scheduled-bills-label">$0.00</output>
+                    </h3>
                 </article>
-                <article class="summary-card">
-                    <p>Bills Paid This Month</p>
-                    <h3 id="paid-bills">$0.00</h3>
+                <article
+                    class="summary-card"
+                    tabindex="0"
+                    aria-labelledby="paid-bills-label"
+                    aria-describedby="paid-bills"
+                >
+                    <p id="paid-bills-label">Bills Paid This Month</p>
+                    <h3>
+                        <output id="paid-bills" aria-labelledby="paid-bills-label">$0.00</output>
+                    </h3>
                 </article>
-                <article class="summary-card">
-                    <p>Income After Paid Bills</p>
-                    <h3 id="income-after-bills">$0.00</h3>
+                <article
+                    class="summary-card"
+                    tabindex="0"
+                    aria-labelledby="income-after-bills-label"
+                    aria-describedby="income-after-bills"
+                >
+                    <p id="income-after-bills-label">Income After Paid Bills</p>
+                    <h3>
+                        <output id="income-after-bills" aria-labelledby="income-after-bills-label">$0.00</output>
+                    </h3>
                 </article>
             </div>
-            <p id="recurring-status" class="status" role="status" aria-live="polite"></p>
+            <p
+                id="recurring-status"
+                class="status"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+            ></p>
 
             <div class="recurring-columns">
                 <section class="recurring-block">
-                    <h3>Income by Person</h3>
-                    <form id="income-form" class="recurring-form">
-                        <label>
-                            Person
-                            <input type="text" id="income-person" maxlength="100" required>
+                    <h3 id="income-heading" tabindex="0">Income by Person</h3>
+                    <form id="income-form" class="recurring-form" aria-describedby="recurring-status">
+                        <label id="income-person-label" for="income-person">
+                            <span class="label-text">Person <span class="required-indicator" aria-hidden="true">*</span></span>
+                            <input
+                                type="text"
+                                id="income-person"
+                                maxlength="100"
+                                required
+                                aria-labelledby="income-person-label"
+                                aria-describedby="recurring-status"
+                            >
                         </label>
-                        <label>
-                            Income source
-                            <input type="text" id="income-source" placeholder="e.g. Paycheck" maxlength="100" required>
+                        <label id="income-source-label" for="income-source">
+                            <span class="label-text">Income source <span class="required-indicator" aria-hidden="true">*</span></span>
+                            <input
+                                type="text"
+                                id="income-source"
+                                placeholder="e.g. Paycheck"
+                                maxlength="100"
+                                required
+                                aria-labelledby="income-source-label"
+                                aria-describedby="recurring-status"
+                            >
                         </label>
-                        <label>
-                            Pay amount
-                            <input type="number" id="income-amount" min="0.01" step="0.01" required>
+                        <label id="income-amount-label" for="income-amount">
+                            <span class="label-text">Pay amount <span class="required-indicator" aria-hidden="true">*</span></span>
+                            <input
+                                type="number"
+                                id="income-amount"
+                                min="0.01"
+                                step="0.01"
+                                required
+                                aria-labelledby="income-amount-label"
+                                aria-describedby="recurring-status"
+                            >
                         </label>
-                        <label>
-                            Frequency
-                            <select id="income-frequency">
+                        <label id="income-frequency-label" for="income-frequency">
+                            <span class="label-text">Frequency <span class="required-indicator" aria-hidden="true">*</span></span>
+                            <select
+                                id="income-frequency"
+                                required
+                                aria-labelledby="income-frequency-label"
+                            >
                                 <option value="monthly">Monthly</option>
                                 <option value="biweekly">Biweekly (2 checks/month)</option>
                                 <option value="once">One-time check</option>
                             </select>
                         </label>
-                        <label id="income-date-field" hidden>
-                            Check date
-                            <input type="date" id="income-date">
+                        <label id="income-date-field" for="income-date" hidden>
+                            <span id="income-date-label" class="label-text">
+                                Check date <span class="required-indicator" aria-hidden="true">*</span>
+                            </span>
+                            <input
+                                type="date"
+                                id="income-date"
+                                aria-labelledby="income-date-label"
+                                aria-describedby="recurring-status"
+                            >
                         </label>
                         <button type="submit">Add Income</button>
                     </form>
-                    <div class="table-wrapper">
+                    <div class="table-wrapper" role="region" aria-labelledby="income-heading" tabindex="0">
                         <table>
+                            <caption class="visually-hidden">Recurring income entries</caption>
                             <thead>
                                 <tr>
-                                    <th>Person</th>
-                                    <th>Source</th>
-                                    <th>Pay</th>
-                                    <th>Monthly</th>
-                                    <th>Action</th>
+                                    <th scope="col">Person</th>
+                                    <th scope="col">Source</th>
+                                    <th scope="col">Pay</th>
+                                    <th scope="col">Monthly</th>
+                                    <th scope="col">Action</th>
                                 </tr>
                             </thead>
                             <tbody id="income-list">
@@ -144,35 +256,69 @@
                 </section>
 
                 <section class="recurring-block">
-                    <h3>Monthly Bills</h3>
-                    <form id="bill-form" class="recurring-form">
-                        <label>
-                            Bill
-                            <input type="text" id="bill-title" placeholder="e.g. Rent or electricity" maxlength="100" required>
+                    <h3 id="bills-heading" tabindex="0">Monthly Bills</h3>
+                    <form id="bill-form" class="recurring-form" aria-describedby="recurring-status">
+                        <label id="bill-title-label" for="bill-title">
+                            <span class="label-text">Bill <span class="required-indicator" aria-hidden="true">*</span></span>
+                            <input
+                                type="text"
+                                id="bill-title"
+                                placeholder="e.g. Rent or electricity"
+                                maxlength="100"
+                                required
+                                aria-labelledby="bill-title-label"
+                                aria-describedby="recurring-status"
+                            >
                         </label>
-                        <label>
-                            Amount
-                            <input type="number" id="bill-amount" min="0.01" step="0.01" required>
+                        <label id="bill-amount-label" for="bill-amount">
+                            <span class="label-text">Amount <span class="required-indicator" aria-hidden="true">*</span></span>
+                            <input
+                                type="number"
+                                id="bill-amount"
+                                min="0.01"
+                                step="0.01"
+                                required
+                                aria-labelledby="bill-amount-label"
+                                aria-describedby="recurring-status"
+                            >
                         </label>
-                        <label>
-                            Category
-                            <input type="text" id="bill-category" value="Bills" maxlength="50" required>
+                        <label id="bill-category-label" for="bill-category">
+                            <span class="label-text">Category <span class="required-indicator" aria-hidden="true">*</span></span>
+                            <input
+                                type="text"
+                                id="bill-category"
+                                value="Bills"
+                                maxlength="50"
+                                required
+                                aria-labelledby="bill-category-label"
+                                aria-describedby="recurring-status"
+                            >
                         </label>
-                        <label>
-                            Due day
-                            <input type="number" id="bill-due-day" min="1" max="31" value="1" required>
+                        <label id="bill-due-day-label" for="bill-due-day">
+                            <span class="label-text">Due day <span class="required-indicator" aria-hidden="true">*</span></span>
+                            <input
+                                type="number"
+                                id="bill-due-day"
+                                min="1"
+                                max="31"
+                                value="1"
+                                required
+                                aria-labelledby="bill-due-day-label"
+                                aria-describedby="recurring-status"
+                            >
                         </label>
                         <button type="submit">Add Monthly Bill</button>
                     </form>
-                    <div class="table-wrapper">
+                    <div class="table-wrapper" role="region" aria-labelledby="bills-heading" tabindex="0">
                         <table>
+                            <caption class="visually-hidden">Recurring monthly bills</caption>
                             <thead>
                                 <tr>
-                                    <th>Bill</th>
-                                    <th>Due</th>
-                                    <th>Amount</th>
-                                    <th>Status</th>
-                                    <th>Action</th>
+                                    <th scope="col">Bill</th>
+                                    <th scope="col">Due</th>
+                                    <th scope="col">Amount</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Action</th>
                                 </tr>
                             </thead>
                             <tbody id="bill-list">
@@ -184,56 +330,71 @@
             </div>
         </section>
 
-        <section class="panel">
-            <h2>Add an Expense</h2>
+        <section class="panel" aria-labelledby="add-expense-heading">
+            <h2 id="add-expense-heading" tabindex="0">Add an Expense</h2>
 
-            <form id="expense-form">
-                <label>
-                    Description
+            <form id="expense-form" aria-describedby="form-status">
+                <label id="description-label" for="description">
+                    <span class="label-text">Description <span class="required-indicator" aria-hidden="true">*</span></span>
                     <input type="text" id="description" name="title"
-                           placeholder="e.g. Groceries" required>
+                           placeholder="e.g. Groceries" required
+                           aria-labelledby="description-label"
+                           aria-describedby="form-status">
                 </label>
 
-                <label>
-                    Amount ($)
+                <label id="amount-label" for="amount">
+                    <span class="label-text">Amount ($) <span class="required-indicator" aria-hidden="true">*</span></span>
                     <input type="number" id="amount" name="amount"
-                           min="0.01" step="0.01" required>
+                           min="0.01" step="0.01" required
+                           aria-labelledby="amount-label"
+                           aria-describedby="form-status">
                 </label>
 
-                <label>
-                    Category
+                <label id="category-label" for="category">
+                    <span class="label-text">Category <span class="required-indicator" aria-hidden="true">*</span></span>
                     <input type="text" id="category" name="category"
-                           placeholder="e.g. Food" required>
+                           placeholder="e.g. Food" required
+                           aria-labelledby="category-label"
+                           aria-describedby="form-status">
                 </label>
 
-                <label>
-                    Date
-                    <input type="date" id="expense-date" name="expense_date" required>
+                <label id="expense-date-label" for="expense-date">
+                    <span class="label-text">Date <span class="required-indicator" aria-hidden="true">*</span></span>
+                    <input type="date" id="expense-date" name="expense_date" required
+                           aria-labelledby="expense-date-label"
+                           aria-describedby="form-status">
                 </label>
 
                 <button type="submit">Add Expense</button>
-                <p id="form-status" class="status" role="status"></p>
+                <p id="form-status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
             </form>
         </section>
 
-        <section class="panel">
-            <h2>Category Totals</h2>
-            <div id="category-totals">
+        <section class="panel" aria-labelledby="category-totals-heading">
+            <h2 id="category-totals-heading" tabindex="0">Category Totals</h2>
+            <div id="category-totals" aria-live="polite" aria-atomic="true">
                 <p>Category totals will appear here.</p>
             </div>
         </section>
 
-        <section class="panel">
-            <h2>Recent Expenses</h2>
-            <div class="table-wrapper">
+        <section class="panel" aria-labelledby="recent-expenses-heading">
+            <h2 id="recent-expenses-heading" tabindex="0">Recent Expenses</h2>
+            <div
+                class="table-wrapper"
+                role="region"
+                aria-labelledby="recent-expenses-heading"
+                aria-describedby="expense-list-status"
+                tabindex="0"
+            >
                 <table>
+                    <caption class="visually-hidden">Recent expense records</caption>
                     <thead>
                         <tr>
-                            <th>Date</th>
-                            <th>Description</th>
-                            <th>Category</th>
-                            <th>Amount</th>
-                            <th>Actions</th>
+                            <th scope="col">Date</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Actions</th>
                         </tr>
                     </thead>
                     <tbody id="expense-list">
@@ -242,11 +403,20 @@
                         </tr>
                     </tbody>
                 </table>
-                <p id="expense-list-status" class="status" role="status" aria-live="polite"></p>
+                <p
+                    id="expense-list-status"
+                    class="status"
+                    role="status"
+                    aria-live="polite"
+                    aria-atomic="true"
+                ></p>
             </div>
         </section>
     </main>
 
-    <script src="script.js?v=9"></script>
+    <noscript>
+        <p class="noscript-message">JavaScript is required to load and manage expense data.</p>
+    </noscript>
+    <script src="script.js?v=10"></script>
 </body>
 </html>
